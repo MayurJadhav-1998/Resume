@@ -314,7 +314,7 @@ function Receipts() {
     <div className="mt-20 border-t border-[var(--line)] pt-12">
       <Reveal>
         <div className="relative">
-          <h3 className="display max-w-2xl text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold">Every number comes with its receipt.</h3>
+          <h2 className="display max-w-2xl text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold">Every number comes with its receipt.</h2>
           <p className="mt-3 max-w-xl text-[#4a463e]">Tap a ticket to see the system behind the result.</p>
           <span className="hand absolute right-4 top-2 hidden -rotate-3 text-2xl text-[var(--pencil)] lg:block">all real, all shipped ↓</span>
         </div>
@@ -459,7 +459,7 @@ function Work() {
                 </div>
                 <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-[15px] font-semibold">
                   {w.links.map(([l, h]) => (
-                    <a key={l} href={h} target="_blank" rel="noreferrer" className="callme py-1 text-[var(--accent)]">{l} ↗</a>
+                    <a key={l} href={h} target="_blank" rel="noreferrer" aria-label={`${l}, ${w.title}`} className="callme py-1 text-[var(--accent)]">{l} ↗</a>
                   ))}
                 </div>
               </div>

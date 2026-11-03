@@ -12,6 +12,19 @@ let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 if (!html.includes('<div id="root"></div>')) throw new Error('root placeholder not found');
 html = html.replace('<div id="root"></div>', `<div id="root">${render()}</div>`);
 html = html.replace('<!--jsonld-->', `<script type="application/ld+json">${jsonLd(built)}</script>`);
+// inline the (small) stylesheet and preload the fonts used above the fold
+const cssLink = html.match(/<link rel="stylesheet"[^>]*href="([^"]+\.css)"[^>]*>/);
+if (cssLink) {
+  const css = fs.readFileSync(path.join(dist, cssLink[1].replace(/^\/Resume\//, '')), 'utf8');
+  html = html.replace(cssLink[0], `<style>${css}</style>`);
+}
+const assets = fs.readdirSync(path.join(dist, 'assets'));
+const preload = ['bricolage-grotesque-latin-opsz-normal', 'fraunces-latin-opsz-normal']
+  .map((n) => assets.find((f) => f.startsWith(n + '-') && f.endsWith('.woff2')))
+  .filter(Boolean)
+  .map((f) => `<link rel="preload" href="/Resume/assets/${f}" as="font" type="font/woff2" crossorigin>`)
+  .join('\n    ');
+html = html.replace('</head>', `    ${preload}\n  </head>`);
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 
 fs.writeFileSync(
