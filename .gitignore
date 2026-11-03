@@ -44,3 +44,4 @@ Thumbs.db
 # Misc
 out/
 build/
+app/dist-ssr/

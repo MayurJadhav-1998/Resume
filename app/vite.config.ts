@@ -12,6 +12,7 @@ export default defineConfig({
   // Change this to './' because the command is already running inside /app
   root: './', 
   base: '/Resume/',
+  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [inspectAttr(), react()],
   resolve: {
     alias: {

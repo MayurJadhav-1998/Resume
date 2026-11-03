@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, Briefcase, Mail, Route, Wrench } from 'lucide-react';
 import './portfolio.css';
+import { EMAIL, GITHUB, LINKEDIN, PHONE } from './site';
+import { FAQ } from './seo';
 
-const EMAIL = 'mayurjadhavsm@gmail.com';
-const PHONE = '+1 (682) 374-5375';
 const TEL = `tel:${PHONE.replace(/[^+\d]/g, '')}`;
 const BASE = import.meta.env.BASE_URL;
 const RESUME = `${BASE}Mayur_Jadhav_Gen_AI_2026.pdf`;
-const LINKEDIN = 'https://linkedin.com/in/mayurjv';
-const GITHUB = 'https://github.com/MayurJadhav-1998';
+const ATS_REPO = 'https://github.com/MayurJadhav-1998/ATS_LLM_Google_Gemini';
+const ATS_DEMO = 'https://smartatsllm.streamlit.app/';
+const SUPPORT_REPO = 'https://github.com/MayurJadhav-1998/Customer-Support-LLM';
+const RESUME_DESIGNED = `${BASE}Mayur_Jadhav_Resume_Designed.pdf`;
+const BUILT = new Date(__BUILD_DATE__).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -33,7 +36,7 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
 }
 
 function Eyebrow({ children }: { children: ReactNode }) {
-  return <div className="mono text-[12px] uppercase tracking-[0.18em] text-[var(--mute)]">{children}</div>;
+  return <div className="text-[14px] font-medium text-[var(--mute)]">{children}</div>;
 }
 
 function GitHubIcon({ size = 28 }: { size?: number }) {
@@ -54,14 +57,21 @@ function LinkedInIcon({ size = 28 }: { size?: number }) {
 
 /* ---------- Agent trace: code-native hero visual ---------- */
 const TRACE: { t: string; c: string }[] = [
-  { t: '$ run mayur.agent --env production', c: 'text-[var(--bone)]' },
-  { t: '› planner     parsing intent · 3 sub-goals', c: 'text-[var(--mute)]' },
-  { t: '› graph       schema discovered · entities mapped', c: 'text-[var(--mute)]' },
-  { t: '› retriever   hybrid search · vector + knowledge graph', c: 'text-[var(--mute)]' },
-  { t: '› executor    query bundle → heterogeneous DBs', c: 'text-[var(--mute)]' },
-  { t: '› guardrails  policy check passed', c: 'text-[var(--mute)]' },
-  { t: '✓ answer grounded · hired.', c: 'text-[var(--volt)]' },
+  { t: '$ request "revenue by region, last quarter"', c: 'text-[var(--bone)]' },
+  { t: '› orchestrate  LangGraph plan · MCP auth', c: 'text-[var(--mute)]' },
+  { t: '› retrieve     hybrid RAG · HyDE · MMR', c: 'text-[var(--mute)]' },
+  { t: '› act          Deep Agent runs the queries', c: 'text-[var(--mute)]' },
+  { t: '› guardrails   policy check passed', c: 'text-[var(--mute)]' },
+  { t: '✓ answer grounded · 23% lower query latency', c: 'text-[var(--proof)]' },
 ];
+
+function Caret({ gap = false }: { gap?: boolean }) {
+  return (
+    <span className="relative inline-block w-0 align-baseline" aria-hidden>
+      <span className={`caret absolute bottom-[-0.2em] h-[1em] ${gap ? 'left-[0.45em]' : 'left-0'}`} />
+    </span>
+  );
+}
 
 function AgentTrace() {
   const [n, setN] = useState(0);
@@ -74,17 +84,18 @@ function AgentTrace() {
     return () => clearTimeout(id);
   }, [n]);
   return (
-    <div className="mono overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--panel)] text-[13px] shadow-[0_30px_80px_-30px_rgba(212,255,58,.25)]">
+    <div className="mono overflow-hidden rounded-xl border-2 border-[var(--bone)] bg-[var(--panel)] text-[13px] shadow-[5px_5px_0_var(--line)] ">
       <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3 text-[11px] text-[var(--mute)]">
-        <span className="flex items-center gap-2"><i className="live" /> agent.trace</span>
-        <span>langgraph · deep-agents</span>
+        <span className="flex items-center gap-2"><i className="live" /> One request, traced</span>
+        <span>real stack</span>
       </div>
       {/* all lines are always rendered (hidden until typed) so the box height never changes */}
       <div className="space-y-2.5 p-5 leading-relaxed" aria-live="off">
         {TRACE.map((l, i) => (
           <div key={i} className={`${l.c} ${i < n ? '' : 'invisible'}`}>
+            {n === 0 && i === 0 && <Caret />}
             {l.t}
-            {n < TRACE.length && i === Math.max(n - 1, 0) && <span className="relative inline-block w-0 align-baseline"><span className="caret absolute left-1 top-[0.15em]" /></span>}
+            {n > 0 && n < TRACE.length && i === n - 1 && <Caret gap />}
           </div>
         ))}
       </div>
@@ -113,7 +124,7 @@ function TabBar() {
   }, []);
   return (
     <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-      <ul className="flex w-full max-w-sm items-center justify-between rounded-full border border-white/10 bg-[#161618]/80 p-1.5 shadow-[0_10px_40px_-8px_rgba(0,0,0,.8)] backdrop-blur-xl">
+      <ul className="flex w-full max-w-sm items-center justify-between rounded-full border border-black/10 bg-[#faf7f0]/90 p-1.5 shadow-[0_8px_30px_-10px_rgba(27,27,31,.35)] backdrop-blur-xl">
         {LINKS.map(([l, h], i) => {
           const Icon = TAB_ICONS[i];
           const on = active === h;
@@ -122,7 +133,7 @@ function TabBar() {
               <a
                 href={h}
                 aria-current={on ? 'true' : undefined}
-                className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-medium transition-colors ${on ? 'bg-white/12 text-[var(--volt)]' : 'text-[var(--mute)]'}`}
+                className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-medium transition-colors ${on ? 'bg-[var(--hl)] text-[var(--bone)]' : 'text-[var(--mute)]'}`}
               >
                 <Icon size={20} strokeWidth={on ? 2.2 : 1.8} />
                 {l}
@@ -138,18 +149,18 @@ function TabBar() {
 function Nav() {
   const links = LINKS;
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--line)] bg-[var(--ink)]/80 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--line)] bg-[#f2eee4]/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6">
-        <a href="#top" className="mono text-sm font-medium tracking-tight">mayur<span className="text-[var(--volt)]">.</span>jadhav</a>
-        <nav className="mono hidden items-center gap-8 text-[12px] uppercase tracking-widest text-[var(--mute)] md:flex">
+        <a href="#top" className="serif text-xl font-semibold tracking-tight">Mayur Jadhav</a>
+        <nav className="hidden items-center gap-8 text-[13px] text-[var(--mute)] md:flex">
           {links.map(([l, h]) => (
             <a key={h} href={h} className="quiet">{l}</a>
           ))}
         </nav>
         <div className="flex items-center gap-3 sm:gap-4">
-          <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" className="quiet hidden text-[var(--mute)] sm:block"><GitHubIcon size={20} /></a>
-          <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="quiet hidden text-[var(--mute)] sm:block"><LinkedInIcon size={20} /></a>
-          <a href={TEL} className="btn-volt mono rounded-full px-4 py-2 text-[12px] font-medium uppercase tracking-wider">Call me</a>
+          <a href={GITHUB} target="_blank" rel="me noreferrer" aria-label="GitHub" className="quiet hidden text-[var(--mute)] sm:block"><GitHubIcon size={20} /></a>
+          <a href={LINKEDIN} target="_blank" rel="me noreferrer" aria-label="LinkedIn" className="quiet hidden text-[var(--mute)] sm:block"><LinkedInIcon size={20} /></a>
+          <a href={TEL} className="btn-accent rounded-full px-4 py-2 text-[14px] font-semibold">Call me</a>
         </div>
       </div>
     </header>
@@ -159,31 +170,34 @@ function Nav() {
 function Hero() {
   return (
     <section id="top" className="mx-auto max-w-[1280px] px-6 pb-16 pt-28 md:pb-20 md:pt-32">
-      <div className="mono mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] uppercase tracking-[0.18em] text-[var(--mute)]">
+      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[var(--mute)]">
         <span className="flex items-center gap-2 text-[var(--bone)]"><i className="live" /> Open to new roles</span>
         <span>Dallas, TX</span>
         <span>Gen AI Engineer @ AT&amp;T</span>
       </div>
       <div className="grid items-center gap-14 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          <h1 className="display text-[clamp(3.2rem,8.6vw,8rem)] font-extrabold">
+          <h1 className="display text-[clamp(3rem,7.2vw,6.6rem)] font-extrabold">
             I ship AI
             <br />
-            <span className="text-[var(--volt)]">that survives</span>
+            that survives
             <br />
             production.
           </h1>
-          <p className="mt-10 max-w-xl text-lg leading-relaxed text-[#b9b6ad]">
-            Gen AI engineer building agentic platforms, RAG systems and knowledge graphs for enterprises:
-            from secure, MCP-connected agents at AT&amp;T to a hybrid RAG platform that cut query latency by 23% at Infosys.
+          <p className="mt-10 max-w-xl text-lg leading-relaxed text-[#4a463e]">
+            Gen AI engineer in Dallas, TX building LLM agents, RAG systems and knowledge graphs for enterprises:
+            from secure, MCP-connected agents at AT&amp;T to a hybrid RAG platform that cut query latency by <span className="hl">23%</span> at Infosys.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
-            <a href="#contact" className="btn-volt inline-block rounded-full px-7 py-4 text-[15px] font-semibold">Let’s talk →</a>
+            <a href="#contact" className="btn-accent inline-block rounded-full px-7 py-4 text-[15px] font-semibold">Hire me for Gen AI work →</a>
             <a href={RESUME} target="_blank" rel="noreferrer" className="rounded-full border border-[var(--line)] px-7 py-4 text-[15px] font-semibold transition-colors hover:border-[var(--bone)]">Résumé (PDF)</a>
           </div>
+          <p className="mt-5 text-[15px] text-[var(--mute)]">
+            Prefer email? <a href={`mailto:${EMAIL}`} className="callme text-[var(--bone)]">{EMAIL}</a>
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href={GITHUB} target="_blank" rel="noreferrer" className="mono inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] px-4 py-2.5 text-[12px] uppercase tracking-widest transition-colors hover:border-[var(--volt)] hover:text-[var(--volt)]"><GitHubIcon size={16} />GitHub</a>
-            <a href={LINKEDIN} target="_blank" rel="noreferrer" className="mono inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] px-4 py-2.5 text-[12px] uppercase tracking-widest transition-colors hover:border-[var(--volt)] hover:text-[var(--volt)]"><LinkedInIcon size={16} />LinkedIn</a>
+            <a href={GITHUB} target="_blank" rel="me noreferrer" className="inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] px-4 py-2.5 text-[13px] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"><GitHubIcon size={16} />GitHub</a>
+            <a href={LINKEDIN} target="_blank" rel="me noreferrer" className="inline-flex items-center gap-2.5 rounded-full border border-[var(--line)] px-4 py-2.5 text-[13px] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"><LinkedInIcon size={16} />LinkedIn</a>
           </div>
         </div>
         <Reveal delay={150}><AgentTrace /></Reveal>
@@ -245,12 +259,161 @@ function Story() {
   return (
     <section id="story" className="mx-auto max-w-[1100px] px-6 pb-24 pt-20 md:pb-32 md:pt-24">
       <Eyebrow>The short version</Eyebrow>
+      <p className="mt-5 text-lg font-medium">Software since 2020. Gen AI at Infosys and AT&amp;T. Based in Dallas.</p>
       <p ref={ref} className="serif mt-8 text-[clamp(1.7rem,3.5vw,3.1rem)] leading-[1.22]">
         {STORY_WORDS.map(({ w, num }, i) => (
           <span key={i} className={`sw ${num ? 'num' : ''} ${i < lit ? 'lit' : ''}`}>{w}{' '}</span>
         ))}
       </p>
+      <Receipts />
     </section>
+  );
+}
+
+const RECEIPTS: { n: string; claim: string; who: string; what: string; stack: string[]; links?: [string, string][] }[] = [
+  { n: '23%', claim: 'lower query latency', who: 'Infosys · Gen AI Engineer · 2024–2025', what: 'A hybrid RAG platform across GCP and Azure, built on BigQuery and Azure AI Search.', stack: ['Hybrid RAG', 'BigQuery', 'Azure AI Search'] },
+  { n: '+42%', claim: 'cross-functional analytics productivity', who: 'AT&T · Gen AI Engineer · 2025–now', what: 'Deep Agents with autonomous decision-making and adaptive pipelines that learn from how people query.', stack: ['Deep Agents', 'LangGraph'] },
+  { n: '+28%', claim: 'query accuracy on domain-specific requests', who: 'AT&T · Gen AI Engineer · 2025–now', what: 'The same Deep Agents system: adaptive pipelines tuned on real query behavior.', stack: ['Deep Agents', 'LangGraph'] },
+  { n: '40%', claim: 'less manual data collection', who: 'AT&T · Gen AI Engineer · 2025–now', what: 'A Playwright browser agent on LangGraph that fills forms, scrapes pages and downloads reports.', stack: ['Playwright', 'LangGraph'] },
+  { n: '100%', claim: 'compliance across 15+ tools', who: 'AT&T · Gen AI Engineer · 2025–now', what: 'Secured Model Context Protocol connections with authentication, rate limiting and encrypted channels.', stack: ['MCP', 'LangGraph'] },
+  { n: '+12%', claim: 'accuracy in generated insights', who: 'Infosys · Gen AI Engineer · 2024–2025', what: 'Dynamic few-shot prompting with HyDE, MMR and LLM re-ranking.', stack: ['HyDE', 'MMR', 'LLM re-ranking'] },
+  { n: '+50%', claim: 'ATS match rate in my résumé optimizer', who: 'Personal project · public code and a live demo', what: 'Keyword analysis and rewrite suggestions with OpenAI and Gemini Pro. You can run it yourself and check.', stack: ['OpenAI', 'Gemini Pro', 'Streamlit'], links: [['Live demo', ATS_DEMO], ['Code', ATS_REPO]] as [string, string][] },
+];
+
+function CountUp({ value }: { value: string }) {
+  const m = value.match(/^([+]?)(\d+)(.*)$/);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !m) return;
+    const end = Number(m[2]);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(end); return; }
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1100);
+        setN(Math.round(end * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value]);
+  if (!m) return <>{value}</>;
+  return <span ref={ref} className="tabular-nums">{m[1]}{n ?? m[2]}{m[3]}</span>;
+}
+
+function Receipts() {
+  const [open, setOpen] = useState<number[]>([]);
+  return (
+    <div className="mt-20 border-t border-[var(--line)] pt-12">
+      <Reveal>
+        <div className="relative">
+          <h3 className="display max-w-2xl text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold">Every number comes with its receipt.</h3>
+          <p className="mt-3 max-w-xl text-[#4a463e]">Tap a ticket to see the system behind the result.</p>
+          <span className="hand absolute right-4 top-2 hidden -rotate-3 text-2xl text-[var(--pencil)] lg:block">all real, all shipped ↓</span>
+        </div>
+      </Reveal>
+      <ul className="mt-10 space-y-4">
+        {RECEIPTS.map((r, i) => {
+          const on = open.includes(i);
+          return (
+            <li key={r.n + r.claim} className={`job ticket relative rounded-xl border border-[var(--line)] bg-[var(--panel)] ${on ? 'open' : ''}`}>
+              <i className="notch t" aria-hidden />
+              <i className="notch b" aria-hidden />
+              <button
+                type="button"
+                aria-expanded={on}
+                aria-controls={`receipt-${i}`}
+                onClick={() => setOpen((o) => (on ? o.filter((x) => x !== i) : [...o, i]))}
+                className="flex min-h-[72px] w-full items-stretch text-left"
+              >
+                <span className="flex w-[var(--stub)] shrink-0 items-center justify-center border-r-2 border-dashed border-[var(--line)] px-2 py-4">
+                  <span className="display text-[1.55rem] font-extrabold sm:text-[2.8rem]"><span className="hl"><CountUp value={r.n} /></span></span>
+                </span>
+                <span className="flex flex-1 items-center gap-3 px-4 py-4 sm:px-6">
+                  <span className="flex-1 text-[15px] leading-snug sm:text-lg">{r.claim}</span>
+                  <span className="plus flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-xl leading-none text-[var(--mute)]" aria-hidden>+</span>
+                </span>
+              </button>
+              <div id={`receipt-${i}`} className={`panel ${on ? 'open' : ''}`}>
+                <div>
+                  <div className="relative border-t border-dashed border-[var(--line)] px-4 pb-6 pt-5 sm:pl-[calc(var(--stub)+1.5rem)]">
+                    <div className="text-[13px] text-[var(--mute)]">{r.who}</div>
+                    <p className="mt-2 max-w-xl text-[17px] leading-snug text-[#2f2c27]">{r.what}</p>
+                    <div className="mono mt-4 flex flex-wrap gap-2 text-[12px]">
+                      {r.stack.map((t) => <span key={t} className="rounded-full border border-[var(--line)] px-3 py-1 text-[#2f2c27]">{t}</span>)}
+                    </div>
+                    {r.links && (
+                      <div className="mt-4 flex gap-5 text-[15px] font-semibold">
+                        {r.links.map(([l, h]) => <a key={l} href={h} target="_blank" rel="noreferrer" className="callme text-[var(--accent)]">{l} ↗</a>)}
+                      </div>
+                    )}
+                    <span className="stamp pointer-events-none absolute bottom-5 right-5 hidden rounded border-2 border-[var(--accent)] px-2 py-0.5 text-sm font-bold tracking-wide text-[var(--accent)] sm:block" aria-hidden>RECEIPT</span>
+                  </div>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-[var(--mute)]">
+        The AT&amp;T and Infosys systems are private, so I can’t publish them. <a href={TEL} className="callme text-[var(--bone)]">Call me</a> and I’ll walk you through the architecture.
+      </p>
+    </div>
+  );
+}
+
+function Node({ title, note, mark = false }: { title: string; note: string; mark?: boolean }) {
+  return (
+    <div className={`rounded-lg border border-[var(--bone)]/70 px-3 py-2 ${mark ? 'bg-[var(--hl)]' : 'bg-[var(--ink)]'}`}>
+      <div className="text-[15px] font-semibold leading-tight">{title}</div>
+      <div className="mono mt-0.5 text-[12px] leading-snug text-[#4a463e]">{note}</div>
+    </div>
+  );
+}
+
+const Down = () => <div className="py-1 text-center text-lg leading-none text-[var(--mute)]" aria-hidden>↓</div>;
+
+function SupportDiagram() {
+  return (
+    <div className="p-5 sm:p-6" role="img" aria-label="Support graph: greeting, identify user, authenticated user, then retrieval from a knowledge base or a call request that ends in a ticket summary">
+      <Node title="Greeting" note="asks for email or phone" />
+      <Down />
+      <Node title="Identify user" note="user_info_db + subscription lookup" />
+      <Down />
+      <Node title="Authenticated user" note="routes each question" />
+      <Down />
+      <div className="grid grid-cols-3 gap-2">
+        <Node title="Premium KB" note="RAG" />
+        <Node title="Free KB" note="RAG" />
+        <Node title="Call customer" note="ticket summary" mark />
+      </div>
+    </div>
+  );
+}
+
+function AtsDiagram() {
+  return (
+    <div className="p-5 sm:p-6" role="img" aria-label="Résumé PDF and job description go into a Gemini analysis that returns a match score, missing keywords and a profile summary">
+      <div className="grid grid-cols-2 gap-2">
+        <Node title="Résumé" note="PDF upload" />
+        <Node title="Job description" note="pasted text" />
+      </div>
+      <Down />
+      <Node title="Gemini analysis" note="Google Generative AI" />
+      <Down />
+      <div className="grid grid-cols-3 gap-2">
+        <Node title="Match score" note="% + bar" mark />
+        <Node title="Missing keywords" note="from the job post" />
+        <Node title="Profile summary" note="strengths, gaps" />
+      </div>
+    </div>
   );
 }
 
@@ -258,16 +421,18 @@ const WORK = [
   {
     title: 'Shopify Customer Service AI',
     tag: 'Multi-agent support system',
-    img: 'project-customer-service.jpg',
-    body: 'Multi-agent LLM architecture for intelligent customer support with DAG-structured workflows, authentication, context retrieval, and audio transcription capabilities.',
+    diagram: <SupportDiagram />,
+    body: 'Multi-agent LLM architecture for customer support with DAG-structured workflows, authentication, context retrieval and audio transcription. The diagram is the real graph from the code.',
     stack: ['LangChain', 'RAG', 'OpenAI Whisper', 'Streamlit'],
+    links: [['Code', SUPPORT_REPO], ['Methodology (PDF)', `${SUPPORT_REPO}/blob/HEAD/Solution%20Methodology.pdf`]] as [string, string][],
   },
   {
     title: 'AI Resume Optimizer',
     tag: 'ATS-aware LLM app',
-    img: 'project-resume.jpg',
-    body: 'Keyword analysis and rewrite suggestions with OpenAI and Gemini Pro, lifting ATS match rates by 50%.',
+    diagram: <AtsDiagram />,
+    body: 'Upload a résumé and a job description to get a match score, the keywords you’re missing and a profile summary. Lifted ATS match rates by 50%.',
     stack: ['OpenAI', 'Gemini Pro', 'Python', 'AWS'],
+    links: [['Live demo', ATS_DEMO], ['Code', ATS_REPO]] as [string, string][],
   },
 ];
 
@@ -280,26 +445,25 @@ function Work() {
       </Reveal>
       <div className="mt-14 grid gap-6 md:grid-cols-2">
         {WORK.map((w, i) => (
-          <Reveal key={w.title} delay={i * 120}>
-            <a href={GITHUB} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)] transition-colors hover:border-[var(--volt)]">
-              <div className="relative aspect-[16/10] overflow-hidden">
-                <img src={`${BASE}${w.img}`} alt={w.title} className="h-full w-full object-cover grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--panel)] to-transparent" />
-              </div>
-              <div className="p-7">
-                <div className="mono text-[11px] uppercase tracking-widest text-[var(--volt)]">{w.tag}</div>
-                <div className="mt-3 flex items-start justify-between gap-4">
-                  <h3 className="text-3xl font-semibold tracking-tight">{w.title}</h3>
-                  <span className="text-2xl transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">↗</span>
+          <Reveal key={w.title} delay={i * 120} className="h-full">
+            <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)]">
+              <div className="border-b border-dashed border-[var(--line)] bg-[var(--ink)]/60">{w.diagram}</div>
+              <div className="flex flex-1 flex-col p-6 sm:p-7">
+                <div className="text-[13px] font-medium text-[var(--accent)]">{w.tag}</div>
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{w.title}</h3>
+                <p className="mt-3 leading-relaxed text-[#4a463e]">{w.body}</p>
+                <div className="mono mt-5 flex flex-wrap gap-2 text-[11px] text-[var(--mute)]">
+                  {w.stack.map((t) => (
+                    <span key={t} className="rounded-full border border-[var(--line)] px-3 py-1">{t}</span>
+                  ))}
                 </div>
-                <p className="mt-4 leading-relaxed text-[#b9b6ad]">{w.body}</p>
-                <div className="mono mt-6 flex flex-wrap gap-2 text-[11px] text-[var(--mute)]">
-                  {w.stack.map((s) => (
-                    <span key={s} className="rounded-full border border-[var(--line)] px-3 py-1">{s}</span>
+                <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-[15px] font-semibold">
+                  {w.links.map(([l, h]) => (
+                    <a key={l} href={h} target="_blank" rel="noreferrer" className="callme py-1 text-[var(--accent)]">{l} ↗</a>
                   ))}
                 </div>
               </div>
-            </a>
+            </article>
           </Reveal>
         ))}
       </div>
@@ -310,19 +474,19 @@ function Work() {
 /* ---------- Career: one open at a time ---------- */
 const CAREER = [
   {
-    role: 'Gen AI Engineer', org: 'AT&T', when: 'Sep 2025 – now', where: 'Dallas, TX',
+    role: 'Gen AI Engineer', org: 'AT&T', headline: '+42% analytics productivity, 100% compliant MCP security', when: 'Sep 2025 – now', where: 'Dallas, TX',
     pts: ['Secured Model Context Protocol integration with LangGraph: authentication, rate limiting and encrypted channels, 100% compliant with enterprise security standards across 15+ tools', 'Deep Agents with autonomous decision-making and adaptive pipelines: +42% analytics productivity, +28% query accuracy', 'Playwright browser agent for form filling, scraping and report downloads: 40% less manual data collection'],
   },
   {
-    role: 'Gen AI Engineer', org: 'Infosys', when: 'Jun 2024 – Sep 2025', where: 'Richardson, TX',
+    role: 'Gen AI Engineer', org: 'Infosys', headline: '23% lower query latency on a hybrid RAG platform', when: 'Jun 2024 – Sep 2025', where: 'Richardson, TX',
     pts: ['Hybrid RAG platform on GCP BigQuery and Azure AI Search: 23% lower query latency', 'Dynamic few-shot prompting with HyDE, MMR and LLM re-ranking: +12% insight accuracy, +28% search relevance', 'AI agents for report generation and data analysis: 15% less processing time'],
   },
   {
-    role: 'Software Developer', org: 'Xoriant', when: 'Nov 2020 – Jul 2022', where: 'Remote',
+    role: 'Software Developer', org: 'Xoriant', headline: 'Led an internal portal for ACCORD Group', when: 'Nov 2020 – Jul 2022', where: 'Remote',
     pts: ['Led an internal portal for ACCORD Group on Angular, Spring Boot, AWS, MySQL and REST APIs', 'Ran on AWS EC2, EMR, DynamoDB and S3 for scalable, highly available deployments'],
   },
   {
-    role: 'Web Developer', org: 'Webster Solutions', when: 'Jan 2020 – Aug 2020', where: 'Maharashtra, IN',
+    role: 'Web Developer', org: 'Webster Solutions', headline: 'Client websites, managed with Git', when: 'Jan 2020 – Aug 2020', where: 'Maharashtra, IN',
     pts: ['Built websites for clients, managing code with Git'],
   },
 ];
@@ -347,23 +511,27 @@ function Career() {
                 onClick={() => setOpen((o) => (isOpen ? o.filter((x) => x !== i) : [...o, i]))}
                 className="flex w-full items-center justify-between gap-6 py-7 text-left"
               >
-                <span className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-                  <span className="org display text-[clamp(2.2rem,6vw,5.2rem)] font-extrabold">{c.org}</span>
-                  {i === 0 && <span className="hand -rotate-3 text-2xl text-[var(--volt)]">← where I am now</span>}
+                <span>
+                  <span className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                    <span className="org display text-[clamp(2.2rem,6vw,5.2rem)] font-extrabold">{c.org}</span>
+                    {i === 0 && <span className="hand -rotate-3 text-2xl text-[var(--pencil)]">← where I am now</span>}
+                  </span>
+                  <span className="mt-1 block text-[15px] text-[#4a463e] sm:text-[17px]">{c.headline}</span>
                 </span>
-                <span className="mono hidden shrink-0 text-right text-[12px] leading-relaxed text-[var(--mute)] sm:block">
-                  {c.role}<br />{c.when}
+                <span className="hidden shrink-0 text-right text-[15px] leading-snug sm:block">
+                  <span className="block font-medium">{c.role}</span>
+                  <span className="text-[var(--mute)]">{c.when}</span>
                 </span>
                 <span className="plus mono text-3xl text-[var(--mute)]" aria-hidden>+</span>
               </button>
               <div id={`job-${i}`} role="region" className={`panel ${isOpen ? 'open' : ''}`}>
                 <div>
                   <div className="grid gap-6 pb-10 md:grid-cols-[1fr_1.4fr]">
-                    <div className="mono text-[12px] leading-relaxed text-[var(--mute)] sm:hidden">{c.role} · {c.when}</div>
-                    <div className="mono hidden text-[12px] text-[var(--mute)] md:block">{c.where}</div>
-                    <ul className="space-y-3 text-[17px] leading-snug text-[#cfccc3]">
+                    <div className="text-[14px] leading-relaxed text-[var(--mute)] sm:hidden">{c.role} · {c.when}</div>
+                    <div className="hidden text-[14px] text-[var(--mute)] md:block">{c.where}</div>
+                    <ul className="space-y-3 text-[17px] leading-snug text-[#2f2c27]">
                       {c.pts.map((p) => (
-                        <li key={p} className="flex gap-3"><span className="mt-[9px] h-px w-4 shrink-0 bg-[var(--volt)]" />{p}</li>
+                        <li key={p} className="flex gap-3"><span className="mt-[9px] h-px w-4 shrink-0 bg-[var(--accent)]" />{p}</li>
                       ))}
                     </ul>
                   </div>
@@ -445,14 +613,14 @@ function LayerDetail({ layer }: { layer: (typeof LAYERS)[number] }) {
     <div key={layer.name} className="swap">
               <div className="mono flex flex-wrap gap-2 text-[12px]">
                 {layer.tools.map((t) => (
-                  <span key={t} className="rounded-full border border-[var(--line)] px-3 py-1.5 text-[#cfccc3]">{t}</span>
+                  <span key={t} className="rounded-full border border-[var(--line)] px-3 py-1.5 text-[#2f2c27]">{t}</span>
                 ))}
               </div>
               <div className="mt-10 space-y-8">
                 {layer.proof.map((p, i) => (
                   <div key={i}>
-                    <div className="mono text-[11px] uppercase tracking-widest text-[var(--mute)]">At {p.where}</div>
-                    <p className="serif mt-2 text-[clamp(1.25rem,2vw,1.7rem)] leading-snug text-[#a9a69f] [&_em]:not-italic [&_em]:text-[var(--volt)]">{p.text}</p>
+                    <div className="text-[13px] text-[var(--mute)]">At {p.where}</div>
+                    <p className="serif mt-2 text-[clamp(1.25rem,2vw,1.7rem)] leading-snug text-[#4a463e] [&_em]:not-italic [&_em]:bg-[var(--hl)] [&_em]:px-1 [&_em]:text-[var(--bone)]">{p.text}</p>
                   </div>
                 ))}
               </div>
@@ -469,7 +637,7 @@ function Toolbox() {
       <Reveal>
         <Eyebrow>Toolbox</Eyebrow>
         <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Follow a request through my stack.</h2>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#b9b6ad]">
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#4a463e]">
           Every layer below is something I’ve shipped, with the result that came out of it. Pick one.
         </p>
       </Reveal>
@@ -487,7 +655,7 @@ function Toolbox() {
                 className="flex min-h-[72px] w-full items-center justify-between gap-4 py-4 text-left"
               >
                 <span>
-                  <span className={`display block text-[2rem] font-extrabold transition-colors ${on ? 'text-[var(--volt)]' : 'text-[var(--bone)]'}`}>{l.name}</span>
+                  <span className={`display block text-[2rem] font-extrabold transition-colors ${on ? 'text-[var(--accent)]' : 'text-[var(--bone)]'}`}>{l.name}</span>
                   <span className="mt-1 block text-[14px] text-[var(--mute)]">{l.line}</span>
                 </span>
                 <span className="plus mono flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-xl leading-none" aria-hidden>+</span>
@@ -515,14 +683,24 @@ function Toolbox() {
                     role="tab"
                     aria-selected={on}
                     aria-controls="layer-panel"
+                    id={`layer-tab-${i}`}
+                    tabIndex={on ? 0 : -1}
                     onClick={() => setActive(i)}
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
+                    onKeyDown={(e) => {
+                      const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+                      if (!d) return;
+                      e.preventDefault();
+                      const n = (i + d + LAYERS.length) % LAYERS.length;
+                      setActive(n);
+                      document.getElementById(`layer-tab-${n}`)?.focus();
+                    }}
                     className="group relative flex w-full items-start gap-6 py-4 text-left"
                   >
-                    <span className={`relative z-10 mt-[14px] h-[15px] w-[15px] shrink-0 rounded-full border transition-all duration-300 ${on ? 'scale-125 border-[var(--volt)] bg-[var(--volt)]' : 'border-[var(--mute)] bg-[var(--ink)] group-hover:border-[var(--bone)]'}`} />
+                    <span className={`relative z-10 mt-[14px] h-[15px] w-[15px] shrink-0 rounded-full border transition-all duration-300 ${on ? 'scale-125 border-[var(--accent)] bg-[var(--accent)]' : 'border-[var(--mute)] bg-[var(--ink)] group-hover:border-[var(--bone)]'}`} />
                     <span>
-                      <span className={`display block text-[clamp(1.9rem,3.4vw,3rem)] font-extrabold transition-colors duration-300 ${on ? 'text-[var(--volt)]' : 'text-[#55555b] group-hover:text-[var(--bone)]'}`}>{l.name}</span>
+                      <span className={`display block text-[clamp(1.9rem,3.4vw,3rem)] font-extrabold transition-colors duration-300 ${on ? 'text-[var(--accent)]' : 'text-[#7a7363] group-hover:text-[var(--bone)]'}`}>{l.name}</span>
                       <span className={`mt-1 block text-[15px] transition-all duration-300 ${on ? 'max-h-10 text-[var(--mute)] opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}>{l.line}</span>
                     </span>
                   </button>
@@ -545,13 +723,51 @@ function Toolbox() {
           <dl className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {SCHOOL.map(([a, b]) => (
               <div key={a}>
-                <dt className="text-[15px] text-[#cfccc3]">{a}</dt>
+                <dt className="text-[15px] text-[#2f2c27]">{a}</dt>
                 <dd className="mono mt-0.5 text-[12px] text-[var(--mute)]">{b}</dd>
               </div>
             ))}
           </dl>
         </div>
       </Reveal>
+    </section>
+  );
+}
+
+function Faq() {
+  const [open, setOpen] = useState<number[]>([0]);
+  return (
+    <section id="faq" className="mx-auto max-w-[1100px] px-6 pb-20 pt-20 md:pt-24">
+      <Reveal>
+        <Eyebrow>Quick answers</Eyebrow>
+        <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Questions people ask.</h2>
+      </Reveal>
+      <div className="mt-12 border-t border-[var(--line)]">
+        {FAQ.map((f, i) => {
+          const on = open.includes(i);
+          return (
+            <div key={f.q} className={`job border-b border-[var(--line)] ${on ? 'open' : ''}`}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls={`faq-${i}`}
+                  onClick={() => setOpen((o) => (on ? o.filter((x) => x !== i) : [...o, i]))}
+                  className="flex min-h-[64px] w-full items-center justify-between gap-6 py-5 text-left text-xl font-semibold sm:text-2xl"
+                >
+                  <span>{f.q}</span>
+                  <span className="plus flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-xl leading-none text-[var(--mute)]" aria-hidden>+</span>
+                </button>
+              </h3>
+              <div id={`faq-${i}`} role="region" className={`panel ${on ? 'open' : ''}`}>
+                <div>
+                  <p className="max-w-2xl pb-7 text-[17px] leading-relaxed text-[#2f2c27]">{f.a}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }
@@ -568,21 +784,27 @@ function Contact() {
     }
   };
   return (
-    <section id="contact" className="border-t border-[var(--line)] px-6 pb-12 pt-20 md:pt-24">
-      <div className="mx-auto max-w-[1280px]">
+    <section id="contact" className="border-t border-[var(--line)] pb-12 pt-20 md:pt-24">
+      <div className="mx-auto max-w-[1280px] px-6">
         <Reveal>
-          <p className="serif max-w-2xl text-[clamp(1.5rem,2.6vw,2.2rem)] leading-snug text-[#8d8a83]">
-            Hiring for Gen AI, agent or data-platform work? <span className="text-[var(--bone)]">Call me.</span>
+          <p className="serif max-w-2xl text-[clamp(1.5rem,2.6vw,2.2rem)] leading-snug text-[#5c584e]">
+            Hiring for Gen AI, agent or data-platform work?{' '}
+            <span className="relative inline-block text-[var(--bone)]">
+              Call me.
+              <svg className="scribble absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" fill="none" aria-hidden>
+                <path d="M2 8 C 30 2, 60 11, 100 6 S 170 3, 198 7" stroke="var(--pencil)" strokeWidth="2.5" strokeLinecap="round" pathLength="1" />
+              </svg>
+            </span>
           </p>
-          <a href={TEL} className="callme display mt-10 inline-block text-[clamp(2.6rem,9.5vw,9rem)] font-extrabold">{PHONE}</a>
-          <div className="hand mt-2 -rotate-1 text-2xl text-[var(--volt)]">↑ yes, that’s my real number</div>
+          <a href={TEL} className="callme display mt-10 inline-block text-[clamp(2.2rem,8vw,7rem)] font-extrabold">{PHONE}</a>
+          <div className="hand mt-2 -rotate-1 text-2xl text-[var(--pencil)]">↑ direct line, I pick up</div>
         </Reveal>
 
         <Reveal delay={100}>
           <div className="mt-20 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[var(--line)] pt-10">
-            <span className="mono text-[12px] uppercase tracking-widest text-[var(--mute)]">Or email</span>
+            <span className="text-[13px] text-[var(--mute)]">Or email</span>
             <a href={`mailto:${EMAIL}`} className="callme text-[clamp(1.4rem,3.2vw,2.6rem)] font-semibold tracking-tight">{EMAIL}</a>
-            <button type="button" onClick={copyEmail} className="mono rounded-full border border-[var(--line)] px-4 py-2 text-[12px] uppercase tracking-widest transition-colors hover:border-[var(--volt)] hover:text-[var(--volt)]" aria-live="polite">
+            <button type="button" onClick={copyEmail} className="rounded-full border border-[var(--line)] px-4 py-2 text-[13px] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]" aria-live="polite">
               {copied ? 'Copied ✓' : 'Copy'}
             </button>
           </div>
@@ -592,8 +814,8 @@ function Contact() {
               { name: 'LinkedIn', handle: 'in/mayurjv', href: LINKEDIN, icon: <LinkedInIcon /> },
               { name: 'GitHub', handle: 'MayurJadhav-1998', href: GITHUB, icon: <GitHubIcon /> },
             ].map((s) => (
-              <a key={s.name} href={s.href} target="_blank" rel="noreferrer" className="group flex items-center gap-5 rounded-2xl border border-[var(--line)] p-6 transition-colors hover:border-[var(--volt)] hover:bg-[var(--panel)]">
-                <span className="text-[var(--bone)] transition-colors group-hover:text-[var(--volt)]">{s.icon}</span>
+              <a key={s.name} href={s.href} target="_blank" rel="noreferrer" className="group flex items-center gap-5 rounded-2xl border border-[var(--line)] p-6 transition-colors hover:border-[var(--accent)] hover:bg-[var(--panel)]">
+                <span className="text-[var(--bone)] transition-colors group-hover:text-[var(--accent)]">{s.icon}</span>
                 <span>
                   <span className="block text-2xl font-semibold tracking-tight">{s.name}</span>
                   <span className="mono mt-1 block text-[12px] text-[var(--mute)]">{s.handle}</span>
@@ -604,9 +826,11 @@ function Contact() {
           </div>
         </Reveal>
 
-        <div className="mono mt-16 flex flex-wrap items-center gap-x-8 gap-y-3 text-[12px] uppercase tracking-widest text-[var(--mute)]">
+        <div className="mt-16 flex flex-wrap items-center gap-x-8 gap-y-3 text-[13px] text-[var(--mute)]">
           <a href={RESUME} target="_blank" rel="noreferrer" className="quiet">Résumé (PDF) ↗</a>
-          <span className="ml-auto normal-case tracking-normal">Designed and coded by me · {new Date().getFullYear()}</span>
+          <a href={RESUME_DESIGNED} target="_blank" rel="noreferrer" className="quiet">Designed version ↗</a>
+          <button type="button" onClick={() => window.print()} className="quiet">Print this page</button>
+          <span className="ml-auto">Designed and coded by me · Updated {BUILT}</span>
         </div>
       </div>
     </section>
@@ -616,14 +840,16 @@ function Contact() {
 export default function App() {
   return (
     <div className="pf">
+      <a href="#main" className="sr-only z-[60] rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <Nav />
       <TabBar />
-      <main className="pb-24 md:pb-0">
+      <main id="main" className="pb-24 md:pb-0">
         <Hero />
         <Story />
         <Work />
         <Career />
         <Toolbox />
+        <Faq />
         <Contact />
       </main>
     </div>
