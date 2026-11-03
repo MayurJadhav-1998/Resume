@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, Briefcase, Mail, Route, Wrench } from 'lucide-react';
+import { BookOpen, Briefcase, Highlighter, Mail, Route, Wrench, X } from 'lucide-react';
 import './portfolio.css';
 import { EMAIL, GITHUB, LINKEDIN, PHONE } from './site';
 import { FAQ } from './seo';
@@ -83,8 +83,19 @@ function AgentTrace() {
     const id = setTimeout(() => setN(n + 1), n === 0 ? 700 : 650);
     return () => clearTimeout(id);
   }, [n]);
+  const done = n >= TRACE.length;
   return (
-    <div className="mono overflow-hidden rounded-xl border-2 border-[var(--bone)] bg-[var(--panel)] text-[13px] shadow-[5px_5px_0_var(--line)] ">
+    <div className="relative">
+    <div className={`receipt pointer-events-none absolute left-[7%] right-[7%] top-[calc(100%-18px)] z-0 hidden lg:block ${done ? 'out' : ''}`} aria-hidden>
+      <div className="receipt-paper mono px-5 pb-8 pt-7 text-[12px] leading-relaxed text-[#2f2c27]">
+        <div className="flex justify-between font-semibold"><span>RECEIPT</span><span>#0427</span></div>
+        <div className="mt-2 border-t border-dashed border-[#9d978a] pt-2">Request: revenue by region</div>
+        <div>Layers: orchestrate · retrieve · act · guardrails</div>
+        <div className="mt-2 flex justify-between border-t border-dashed border-[#9d978a] pt-2 font-semibold"><span>Result</span><span><span className="hl">23%</span> lower query latency</span></div>
+        <div className="mt-2 text-[#57534a]">Thank you. Hiring? Scroll down.</div>
+      </div>
+    </div>
+    <div className="mono relative z-10 overflow-hidden rounded-xl border-2 border-[var(--bone)] bg-[var(--panel)] text-[13px] shadow-[5px_5px_0_var(--line)] ">
       <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3 text-[11px] text-[var(--mute)]">
         <span className="flex items-center gap-2"><i className="live" /> One request, traced</span>
         <span>real stack</span>
@@ -99,6 +110,7 @@ function AgentTrace() {
           </div>
         ))}
       </div>
+    </div>
     </div>
   );
 }
@@ -143,6 +155,56 @@ function TabBar() {
         })}
       </ul>
     </nav>
+  );
+}
+
+function MarkerTool() {
+  const [supported, setSupported] = useState(false);
+  const [on, setOn] = useState(false);
+  const [marks, setMarks] = useState(0);
+  useEffect(() => {
+    setSupported('highlights' in CSS && window.matchMedia('(pointer: fine)').matches);
+  }, []);
+  useEffect(() => {
+    if (!on) return;
+    const grab = () => {
+      const sel = window.getSelection();
+      const main = document.getElementById('main');
+      if (!sel || sel.isCollapsed || !sel.rangeCount || !main) return;
+      const r = sel.getRangeAt(0);
+      if (!main.contains(r.commonAncestorContainer)) return;
+      const h = CSS.highlights.get('marker') ?? new Highlight();
+      h.add(r.cloneRange());
+      CSS.highlights.set('marker', h);
+      sel.removeAllRanges();
+      setMarks((m) => m + 1);
+    };
+    document.addEventListener('mouseup', grab);
+    document.body.classList.add('marking');
+    return () => {
+      document.removeEventListener('mouseup', grab);
+      document.body.classList.remove('marking');
+    };
+  }, [on]);
+  if (!supported) return null;
+  const clear = () => { CSS.highlights.delete('marker'); setMarks(0); };
+  return (
+    <div className="fixed bottom-6 right-6 z-50 hidden items-center gap-2 md:flex print:hidden">
+      {marks > 0 && (
+        <button type="button" onClick={clear} className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--panel)] px-3 py-2 text-[13px] font-medium shadow-sm">
+          <X size={14} aria-hidden /> Clear marks
+        </button>
+      )}
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={() => setOn((v) => !v)}
+        className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-[14px] font-semibold shadow-[0_6px_20px_-8px_rgba(27,27,31,.45)] transition-colors ${on ? 'border-[var(--bone)] bg-[var(--hl)] text-[var(--bone)]' : 'border-[var(--line)] bg-[var(--panel)] text-[var(--bone)]'}`}
+      >
+        <Highlighter size={16} aria-hidden />
+        {on ? 'Highlighter on: select text' : 'Highlighter'}
+      </button>
+    </div>
   );
 }
 
@@ -265,7 +327,6 @@ function Story() {
           <span key={i} className={`sw ${num ? 'num' : ''} ${i < lit ? 'lit' : ''}`}>{w}{' '}</span>
         ))}
       </p>
-      <Receipts />
     </section>
   );
 }
@@ -311,61 +372,72 @@ function CountUp({ value }: { value: string }) {
 function Receipts() {
   const [open, setOpen] = useState<number[]>([]);
   return (
-    <div className="mt-20 border-t border-[var(--line)] pt-12">
-      <Reveal>
-        <div className="relative">
-          <h2 className="display max-w-2xl text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold">Every number comes with its receipt.</h2>
-          <p className="mt-3 max-w-xl text-[#4a463e]">Tap a ticket to see the system behind the result.</p>
-          <span className="hand absolute right-4 top-2 hidden -rotate-3 text-2xl text-[var(--pencil)] lg:block">all real, all shipped ↓</span>
-        </div>
-      </Reveal>
-      <ul className="mt-10 space-y-4">
-        {RECEIPTS.map((r, i) => {
-          const on = open.includes(i);
-          return (
-            <li key={r.n + r.claim} className={`job ticket relative rounded-xl border border-[var(--line)] bg-[var(--panel)] ${on ? 'open' : ''}`}>
-              <i className="notch t" aria-hidden />
-              <i className="notch b" aria-hidden />
-              <button
-                type="button"
-                aria-expanded={on}
-                aria-controls={`receipt-${i}`}
-                onClick={() => setOpen((o) => (on ? o.filter((x) => x !== i) : [...o, i]))}
-                className="flex min-h-[72px] w-full items-stretch text-left"
-              >
-                <span className="flex w-[var(--stub)] shrink-0 items-center justify-center border-r-2 border-dashed border-[var(--line)] px-2 py-4">
-                  <span className="display text-[1.55rem] font-extrabold sm:text-[2.8rem]"><span className="hl"><CountUp value={r.n} /></span></span>
-                </span>
-                <span className="flex flex-1 items-center gap-3 px-4 py-4 sm:px-6">
-                  <span className="flex-1 text-[15px] leading-snug sm:text-lg">{r.claim}</span>
-                  <span className="plus flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-xl leading-none text-[var(--mute)]" aria-hidden>+</span>
-                </span>
-              </button>
-              <div id={`receipt-${i}`} className={`panel ${on ? 'open' : ''}`}>
-                <div>
-                  <div className="relative border-t border-dashed border-[var(--line)] px-4 pb-6 pt-5 sm:pl-[calc(var(--stub)+1.5rem)]">
-                    <div className="text-[13px] text-[var(--mute)]">{r.who}</div>
-                    <p className="mt-2 max-w-xl text-[17px] leading-snug text-[#2f2c27]">{r.what}</p>
-                    <div className="mono mt-4 flex flex-wrap gap-2 text-[12px]">
-                      {r.stack.map((t) => <span key={t} className="rounded-full border border-[var(--line)] px-3 py-1 text-[#2f2c27]">{t}</span>)}
-                    </div>
-                    {r.links && (
-                      <div className="mt-4 flex gap-5 text-[15px] font-semibold">
-                        {r.links.map(([l, h]) => <a key={l} href={h} target="_blank" rel="noreferrer" className="callme text-[var(--accent)]">{l} ↗</a>)}
-                      </div>
-                    )}
-                    <span className="stamp pointer-events-none absolute bottom-5 right-5 hidden rounded border-2 border-[var(--accent)] px-2 py-0.5 text-sm font-bold tracking-wide text-[var(--accent)] sm:block" aria-hidden>RECEIPT</span>
-                  </div>
-                </div>
+    <section id="results" className="mx-auto max-w-[1280px] px-6 pb-24 pt-20 md:pb-28 md:pt-24">
+      <div className="grid items-start gap-12 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-20">
+        <Reveal className="lg:sticky lg:top-28">
+          <Eyebrow>Results</Eyebrow>
+          <h2 className="display mt-8 max-w-xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Every number comes with its receipt.</h2>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-[#4a463e]">
+            Tap a line to see the system behind the result and where it ran. The private ones, I’ll walk you through on a call.
+          </p>
+          <a href={TEL} className="callme mt-6 inline-block font-semibold text-[var(--accent)]">Call to hear the details ↗</a>
+        </Reveal>
+
+        <Reveal delay={120}>
+          <div className="receipt-roll mono text-[#2f2c27] drop-shadow-[0_14px_18px_rgba(27,27,31,.14)]">
+            <div className="receipt-sheet px-5 pb-14 pt-12 sm:px-8">
+              <div className="text-center">
+                <div className="serif text-2xl font-semibold tracking-tight">Mayur Jadhav</div>
+                <div className="text-[12px] text-[var(--mute)]">Gen AI engineering · Dallas, TX</div>
               </div>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-[var(--mute)]">
-        The AT&amp;T and Infosys systems are private, so I can’t publish them. <a href={TEL} className="callme text-[var(--bone)]">Call me</a> and I’ll walk you through the architecture.
-      </p>
-    </div>
+              <div className="my-5 border-t-2 border-dashed border-[#b8b1a0]" />
+              <ul>
+                {RECEIPTS.map((r, i) => {
+                  const on = open.includes(i);
+                  return (
+                    <li key={r.n + r.claim} className={`job border-b border-dashed border-[#d6cfbe] ${on ? 'open' : ''}`}>
+                      <button
+                        type="button"
+                        aria-expanded={on}
+                        aria-controls={`receipt-${i}`}
+                        onClick={() => setOpen((o) => (on ? o.filter((x) => x !== i) : [...o, i]))}
+                        className="flex min-h-[56px] w-full items-center gap-3 py-3 text-left"
+                      >
+                        <span className="w-[4.2rem] shrink-0 text-[1.15rem] font-bold sm:w-[4.8rem]"><span className="hl"><CountUp value={r.n} /></span></span>
+                        <span className="flex-1 text-[13px] leading-snug sm:text-[14px]">{r.claim}</span>
+                        <span className="plus flex size-8 shrink-0 items-center justify-center text-xl leading-none text-[var(--mute)]" aria-hidden>+</span>
+                      </button>
+                      <div id={`receipt-${i}`} className={`panel ${on ? 'open' : ''}`}>
+                        <div>
+                          <div className="pb-4 pl-0 text-[13px] leading-relaxed sm:pl-[4.8rem]">
+                            <div className="text-[var(--mute)]">{r.who}</div>
+                            <p className="mt-1.5">{r.what}</p>
+                            <div className="mt-2 text-[var(--mute)]">{r.stack.join(' · ')}</div>
+                            {r.links && (
+                              <div className="mt-2 flex gap-4 font-bold">
+                                {r.links.map(([l, h]) => <a key={l} href={h} target="_blank" rel="noreferrer" className="callme text-[var(--accent)]">{l} ↗</a>)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="mt-5 flex items-baseline justify-between text-[15px] font-bold">
+                <span>TOTAL</span>
+                <span>{RECEIPTS.length} results, all shipped</span>
+              </div>
+              <div className="mt-5 border-t-2 border-dashed border-[#b8b1a0] pt-4 text-center text-[12px] text-[var(--mute)]">
+                AT&amp;T and Infosys systems are private.<br />Thank you for reading. Hiring?
+              </div>
+              <div className="barcode mx-auto mt-4" aria-hidden />
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
@@ -441,7 +513,10 @@ function Work() {
     <section id="work" className="mx-auto max-w-[1280px] px-6 pb-20 pt-20 md:pt-24">
       <Reveal><Eyebrow>Selected work</Eyebrow></Reveal>
       <Reveal>
-        <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Things I built, end to end.</h2>
+        <div className="relative">
+          <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Things I built, end to end.</h2>
+          <span className="hand absolute bottom-2 right-4 hidden -rotate-2 text-2xl text-[var(--pencil)] lg:block">both have public code ↓</span>
+        </div>
       </Reveal>
       <div className="mt-14 grid gap-6 md:grid-cols-2">
         {WORK.map((w, i) => (
@@ -474,19 +549,19 @@ function Work() {
 /* ---------- Career: one open at a time ---------- */
 const CAREER = [
   {
-    role: 'Gen AI Engineer', org: 'AT&T', headline: '+42% analytics productivity, 100% compliant MCP security', when: 'Sep 2025 – now', where: 'Dallas, TX',
+    role: 'Gen AI Engineer', org: 'AT&T', note: 'private system, so I walk you through it on a call', headline: '+42% analytics productivity, 100% compliant MCP security', when: 'Sep 2025 – now', where: 'Dallas, TX',
     pts: ['Secured Model Context Protocol integration with LangGraph: authentication, rate limiting and encrypted channels, 100% compliant with enterprise security standards across 15+ tools', 'Deep Agents with autonomous decision-making and adaptive pipelines: +42% analytics productivity, +28% query accuracy', 'Playwright browser agent for form filling, scraping and report downloads: 40% less manual data collection'],
   },
   {
-    role: 'Gen AI Engineer', org: 'Infosys', headline: '23% lower query latency on a hybrid RAG platform', when: 'Jun 2024 – Sep 2025', where: 'Richardson, TX',
+    role: 'Gen AI Engineer', org: 'Infosys', note: 'this is the 23% from the receipts', headline: '23% lower query latency on a hybrid RAG platform', when: 'Jun 2024 – Sep 2025', where: 'Richardson, TX',
     pts: ['Hybrid RAG platform on GCP BigQuery and Azure AI Search: 23% lower query latency', 'Dynamic few-shot prompting with HyDE, MMR and LLM re-ranking: +12% insight accuracy, +28% search relevance', 'AI agents for report generation and data analysis: 15% less processing time'],
   },
   {
-    role: 'Software Developer', org: 'Xoriant', headline: 'Led an internal portal for ACCORD Group', when: 'Nov 2020 – Jul 2022', where: 'Remote',
+    role: 'Software Developer', org: 'Xoriant', note: 'where I learned the boring parts matter', headline: 'Led an internal portal for ACCORD Group', when: 'Nov 2020 – Jul 2022', where: 'Remote',
     pts: ['Led an internal portal for ACCORD Group on Angular, Spring Boot, AWS, MySQL and REST APIs', 'Ran on AWS EC2, EMR, DynamoDB and S3 for scalable, highly available deployments'],
   },
   {
-    role: 'Web Developer', org: 'Webster Solutions', headline: 'Client websites, managed with Git', when: 'Jan 2020 – Aug 2020', where: 'Maharashtra, IN',
+    role: 'Web Developer', org: 'Webster Solutions', note: 'where it started', headline: 'Client websites, managed with Git', when: 'Jan 2020 – Aug 2020', where: 'Maharashtra, IN',
     pts: ['Built websites for clients, managing code with Git'],
   },
 ];
@@ -526,9 +601,13 @@ function Career() {
               </button>
               <div id={`job-${i}`} role="region" className={`panel ${isOpen ? 'open' : ''}`}>
                 <div>
-                  <div className="grid gap-6 pb-10 md:grid-cols-[1fr_1.4fr]">
+                  <div className="relative grid gap-6 pb-10 md:grid-cols-[1fr_1.4fr]">
+                    {i === 0 && <span className="stamp pointer-events-none absolute right-2 top-0 hidden rounded border-2 border-[var(--pencil)] px-2 py-0.5 text-sm font-bold tracking-wide text-[var(--pencil)] lg:block" aria-hidden>IN PRODUCTION</span>}
                     <div className="text-[14px] leading-relaxed text-[var(--mute)] sm:hidden">{c.role} · {c.when}</div>
-                    <div className="hidden text-[14px] text-[var(--mute)] md:block">{c.where}</div>
+                    <div className="hidden md:block">
+                      <div className="text-[14px] text-[var(--mute)]">{c.where}</div>
+                      <div className="hand mt-4 max-w-[16rem] -rotate-2 text-[1.35rem] leading-tight text-[var(--pencil)]">{c.note}</div>
+                    </div>
                     <ul className="space-y-3 text-[17px] leading-snug text-[#2f2c27]">
                       {c.pts.map((p) => (
                         <li key={p} className="flex gap-3"><span className="mt-[9px] h-px w-4 shrink-0 bg-[var(--accent)]" />{p}</li>
@@ -541,6 +620,7 @@ function Career() {
           );
         })}
       </div>
+      <HowIWork />
     </section>
   );
 }
@@ -734,6 +814,201 @@ function Toolbox() {
   );
 }
 
+/* ---------- Ask: a model-free "assistant" that searches the facts on this page ---------- */
+interface Fact { id: string; topic: string; keys: string[]; a: string }
+const FACTS: Fact[] = [
+  { id: 'who', topic: 'About', keys: ['who', 'about', 'mayur', 'yourself', 'introduce', 'summary', 'background', 'engineer'], a: 'Mayur Jadhav is a Gen AI engineer in Dallas, Texas. He builds agentic platforms, RAG systems and knowledge graphs for enterprises. He works at AT&T and previously worked at Infosys.' },
+  { id: 'att', topic: 'AT&T', keys: ['att', 'at&t', 'current', 'now', 'today', 'role', 'job', 'working', 'employer'], a: 'Since September 2025 he has been a Gen AI Engineer at AT&T: secure MCP integrations with LangGraph, Deep Agents with adaptive pipelines, and a Playwright browser agent.' },
+  { id: 'infosys', topic: 'Infosys', keys: ['infosys', 'previous', 'before', 'past', 'earlier', 'last'], a: 'From June 2024 to September 2025 he was a Gen AI Engineer at Infosys. He built a hybrid RAG platform across GCP and Azure, improved it with dynamic few-shot prompting, and built report-generation agents.' },
+  { id: 'rag', topic: 'RAG', keys: ['rag', 'retrieval', 'retrieve', 'hybrid', 'search', 'hyde', 'mmr', 'rerank', 'ranking', 'vector', 'embedding', 'bigquery'], a: 'He architected a hybrid RAG platform on GCP BigQuery and Azure AI Search that cut query latency by 23%. Dynamic few-shot prompting with HyDE, MMR and LLM re-ranking added 12% accuracy in generated insights and 28% search relevance.' },
+  { id: 'agents', topic: 'Agents', keys: ['agent', 'agents', 'agentic', 'deep', 'autonomous', 'langgraph', 'adaptive', 'pipeline', 'productivity', 'accuracy'], a: 'At AT&T he designed Deep Agents with autonomous decision-making and adaptive pipelines that learn from how people query: 42% higher cross-functional analytics productivity and 28% higher query accuracy on domain-specific requests.' },
+  { id: 'mcp', topic: 'MCP and security', keys: ['mcp', 'model', 'context', 'protocol', 'security', 'secure', 'compliance', 'compliant', 'auth', 'authentication', 'encryption', 'guardrail', 'safe'], a: 'He secured Model Context Protocol connections with LangGraph using authentication, rate limiting and encrypted channels: 100% compliance with enterprise security standards across 15+ external tools.' },
+  { id: 'browser', topic: 'Browser agent', keys: ['browser', 'playwright', 'automation', 'scrape', 'scraping', 'forms', 'web', 'reports'], a: 'He built an autonomous browser agent on Playwright and LangGraph that fills forms, scrapes data and downloads reports. It reduced manual data collection by 40% and syncs web data into analytics pipelines.' },
+  { id: 'results', topic: 'Results', keys: ['result', 'results', 'impact', 'metric', 'metrics', 'numbers', 'achievement', 'delivered', 'improve', 'improved', 'latency', 'faster', 'percent'], a: 'Results: 23% lower query latency (hybrid RAG), +42% analytics productivity and +28% query accuracy (Deep Agents), 40% less manual data collection (browser agent), 100% compliance across 15+ tools (MCP), +12% insight accuracy and +28% search relevance (few-shot prompting), 15% less processing time (report agents).' },
+  { id: 'stack', topic: 'Tools', keys: ['stack', 'tools', 'tool', 'tech', 'technology', 'technologies', 'skills', 'skill', 'language', 'languages', 'python', 'framework', 'langchain', 'fastapi', 'docker', 'kubernetes', 'terraform', 'neo4j', 'pinecone', 'chroma'], a: 'LangGraph, LangChain, Model Context Protocol, Deep Agents, Playwright, hybrid RAG, HyDE, MMR, Neo4j, Pinecone, ChromaDB and Azure AI Search, plus Python, FastAPI, Streamlit, Docker, Kubernetes, Terraform and CI/CD.' },
+  { id: 'cloud', topic: 'Cloud', keys: ['cloud', 'gcp', 'google', 'azure', 'aws', 'multi', 'deploy', 'deployment', 'infrastructure'], a: 'He has worked on GCP and Azure for the RAG platform, and on AWS (EC2, EMR, DynamoDB, S3) for highly available application deployments.' },
+  { id: 'graph', topic: 'Knowledge graphs', keys: ['graph', 'graphs', 'knowledge', 'neo4j'], a: 'Knowledge graphs are part of his retrieval work, alongside vector search with Pinecone and ChromaDB. The Shopify support project also models its workflow as a directed acyclic graph.' },
+  { id: 'edu', topic: 'Education', keys: ['education', 'degree', 'school', 'university', 'college', 'study', 'studied', 'masters', 'master', 'bachelor', 'gpa', 'arlington', 'pune'], a: 'M.S. in Information Systems from the University of Texas at Arlington (GPA 3.89, 2024) and B.E. in Computer Science from the University of Pune (GPA 3.60, 2020).' },
+  { id: 'awards', topic: 'Awards', keys: ['award', 'awards', 'certification', 'certified', 'certificate', 'datathon', 'hackathon', 'won', 'star', 'prize'], a: 'Infosys Certified Applied Generative AI Professional (May 2025), AI Agents in LangGraph (July 2024), first place at Datathon 2023 among 250 teams, and a Star Employee Award from the client (October 2022).' },
+  { id: 'projects', topic: 'Projects', keys: ['project', 'projects', 'built', 'build', 'portfolio', 'shopify', 'support', 'customer', 'ats', 'resume', 'optimizer', 'demo', 'github', 'code'], a: 'Two public projects: a Shopify customer-support system (multi-agent LLM workflow as a DAG, RAG, Whisper transcription) and an AI résumé optimizer that lifted ATS match rates by 50%. Both have code on GitHub, and the optimizer has a live demo.' },
+  { id: 'early', topic: 'Early career', keys: ['xoriant', 'early', 'angular', 'spring', 'full', 'fullstack', 'web', 'developer', 'webster', 'portal', 'accord', 'java'], a: 'At Xoriant (2020 to 2022) he led an internal portal for ACCORD Group with Angular, Spring Boot, MySQL and REST APIs on AWS. Before that he built client websites at Webster Solutions.' },
+  { id: 'contact', topic: 'Contact', keys: ['contact', 'reach', 'email', 'call', 'phone', 'number', 'linkedin', 'message', 'hire', 'hiring', 'talk', 'interview'], a: 'Call +1 (682) 374-5375, email mayurjadhavsm@gmail.com, or message him on LinkedIn at linkedin.com/in/mayurjv.' },
+  { id: 'open', topic: 'Availability', keys: ['open', 'available', 'availability', 'looking', 'roles', 'location', 'dallas', 'texas', 'remote', 'where', 'based', 'relocate'], a: 'He is open to new Gen AI, agent and data-platform roles and is based in Dallas, Texas. For location, remote or start-date questions, call or email.' },
+];
+const STOP = new Set(['a', 'an', 'the', 'is', 'are', 'was', 'were', 'do', 'does', 'did', 'you', 'your', 'he', 'his', 'him', 'me', 'my', 'i', 'of', 'to', 'in', 'on', 'for', 'and', 'or', 'with', 'about', 'tell', 'what', 'how', 'can', 'which', 'has', 'have', 'it', 'this', 'that', 'any', 'been', 'be']);
+const WEAK = new Set(['agent', 'build', 'built', 'work', 'result', 'role', 'tool', 'project']);
+const SUGGEST = ['What did you do with RAG?', 'How do you keep agents secure?', 'What results have you delivered?', 'Which clouds do you use?', 'How can I reach you?'];
+
+function tokens(q: string): string[] {
+  return q.toLowerCase().replace(/&/g, ' and ').split(/[^a-z0-9]+/).filter((w) => w && !STOP.has(w)).map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+}
+function answerFor(q: string): Fact[] {
+  const t = tokens(q);
+  const scored = FACTS.map((f) => {
+    const keys = new Set(f.keys.map((k) => (k.length > 3 && k.endsWith('s') ? k.slice(0, -1) : k)));
+    return { f, n: t.reduce((sum, w) => sum + (keys.has(w) ? (WEAK.has(w) ? 0.5 : 1) : 0), 0) };
+  }).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  return scored.slice(0, 3).map((x) => x.f);
+}
+
+const STEPS = ['orchestrate', 'retrieve', 'act', 'guardrails'];
+
+function Ask() {
+  const [input, setInput] = useState('');
+  const [run, setRun] = useState<{ q: string; hits: Fact[] } | null>(null);
+  const [step, setStep] = useState(0);
+  const [typed, setTyped] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hits = run?.hits ?? [];
+  const text = hits[0]?.a ?? 'I only answer from the facts published on this page, and I have nothing on that one. Call or email Mayur and ask him directly.';
+  const words = text.split(' ');
+
+  useEffect(() => {
+    if (!run) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setStep(5); setTyped(words.length); return; }
+    if (step < 5) { timer.current = setTimeout(() => setStep(step + 1), step === 0 ? 150 : 420); }
+    else if (typed < words.length) { timer.current = setTimeout(() => setTyped(typed + 1), 28); }
+    return () => clearTimeout(timer.current);
+  }, [run, step, typed, words.length]);
+
+  const ask = (q: string) => {
+    const clean = q.trim();
+    if (!clean) return;
+    clearTimeout(timer.current);
+    setInput(clean);
+    setStep(0);
+    setTyped(0);
+    setRun({ q: clean, hits: answerFor(clean) });
+  };
+  const lines = [
+    `parsing question · ${tokens(run?.q ?? '').length} key terms`,
+    hits.length ? `matched ${hits.map((h) => h.topic).join(', ')}` : 'no matching facts found',
+    hits.length ? `composing from ${hits[0].topic}` : 'nothing to compose',
+    'answer limited to published facts',
+  ];
+  const finished = run && step >= 5 && typed >= words.length;
+
+  return (
+    <section id="ask" className="mx-auto max-w-[1100px] px-6 pb-20 pt-20 md:pt-24">
+      <Reveal>
+        <Eyebrow>Ask my résumé</Eyebrow>
+        <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Ask me anything it says.</h2>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#4a463e]">
+          Type a question. This searches the facts on this page and answers from them. No AI model runs here, so it can’t make anything up.
+        </p>
+      </Reveal>
+      <form
+        className="mt-10 flex flex-col gap-3 sm:flex-row"
+        onSubmit={(e) => { e.preventDefault(); ask(input); }}
+      >
+        <label htmlFor="ask-input" className="sr-only">Your question</label>
+        <input
+          id="ask-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="e.g. What did you build with RAG?"
+          autoComplete="off"
+          className="min-h-[52px] flex-1 rounded-full border-2 border-[var(--bone)] bg-[var(--panel)] px-6 text-[17px] outline-none placeholder:text-[#7a7363] focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        />
+        <button type="submit" className="btn-accent min-h-[52px] rounded-full px-8 text-[16px] font-semibold">Ask</button>
+      </form>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {SUGGEST.map((q) => (
+          <button key={q} type="button" onClick={() => ask(q)} className="rounded-full border border-[var(--line)] px-4 py-2 text-[14px] transition-colors hover:border-[var(--bone)]">{q}</button>
+        ))}
+      </div>
+
+      <div className="mt-8 min-h-[16rem] rounded-xl border-2 border-[var(--bone)] bg-[var(--panel)] shadow-[5px_5px_0_var(--line)]" aria-live="polite">
+        {!run ? (
+          <p className="p-6 text-[var(--mute)]">Pick a question above or type your own. You’ll see each step it takes, then the answer.</p>
+        ) : (
+          <div className="p-6">
+            <div className="mono space-y-1.5 text-[13px] text-[var(--mute)]">
+              <div className="text-[var(--bone)]">$ ask &quot;{run.q}&quot;</div>
+              {STEPS.map((n, i) => (
+                <div key={n} className={i < step ? '' : 'invisible'}>› {n.padEnd(11, '\u00a0')} {lines[i]}</div>
+              ))}
+            </div>
+            <p className="serif mt-6 max-w-2xl text-[clamp(1.2rem,2vw,1.55rem)] leading-snug text-[#2f2c27]">
+              {words.slice(0, typed).join(' ')}
+              {step >= 5 && typed < words.length && <span className="caret ml-1 inline-block h-[1em] align-text-bottom" aria-hidden />}
+            </p>
+            {finished && (
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+                {hits.length > 1 && <span className="text-[var(--mute)]">Related:</span>}
+                {hits.slice(1).map((h) => (
+                  <button key={h.id} type="button" onClick={() => ask(h.topic)} className="callme font-semibold text-[var(--accent)]">{h.topic}</button>
+                ))}
+                {!hits.length && <a href={TEL} className="callme font-semibold text-[var(--accent)]">Call Mayur</a>}
+                {hits.length > 0 && <span className="text-[var(--mute)]">Source: {hits[0].topic} on this page</span>}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function NowStrip() {
+  return (
+    <div className="border-y border-[var(--line)] bg-[var(--panel)]/60">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-8 gap-y-1 px-6 py-3 text-[14px]">
+        <span className="flex items-center gap-2 font-semibold"><i className="live" /> Now</span>
+        <span>Building secure, MCP-connected agents at AT&amp;T</span>
+        <span className="text-[var(--mute)]">Open to Gen AI, agent and data-platform roles</span>
+      </div>
+    </div>
+  );
+}
+
+function Fold() {
+  return <div className="fold" aria-hidden />;
+}
+
+const PRINCIPLES = [
+  ['Measure before shipping.', 'Every result on this page has a number because I set the baseline first.'],
+  ['Retrieve before you generate.', 'Good answers start with the right context. That is why my work leans on hybrid search, HyDE and re-ranking.'],
+  ['Secure by default.', 'Authentication, rate limits and encrypted channels go in with the first integration, not the last.'],
+  ['Respect the boring parts.', 'Auth, deployment and data handling decide whether an agent survives production.'],
+];
+
+function HowIWork() {
+  return (
+    <div className="mt-20 border-t border-[var(--line)] pt-12">
+      <Reveal>
+        <h3 className="display text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold">How I work.</h3>
+        <dl className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
+          {PRINCIPLES.map(([t, d]) => (
+            <div key={t}>
+              <dt className="serif text-[1.35rem] font-semibold leading-snug"><span className="hl">{t}</span></dt>
+              <dd className="mt-2 max-w-md text-[17px] leading-relaxed text-[#4a463e]">{d}</dd>
+            </div>
+          ))}
+        </dl>
+      </Reveal>
+    </div>
+  );
+}
+
+function useKonami() {
+  useEffect(() => {
+    console.log('%cHi, Mayur here. Hiring? +1 (682) 374-5375', 'font: 600 14px Georgia; background:#ffe45c; color:#1b1b1f; padding:4px 8px');
+    const seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let i = 0;
+    const on = (e: KeyboardEvent) => {
+      i = e.key === seq[i] ? i + 1 : e.key === seq[0] ? 1 : 0;
+      if (i === seq.length) {
+        i = 0;
+        document.body.classList.add('party');
+        setTimeout(() => document.body.classList.remove('party'), 4200);
+      }
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
+}
+
 function Faq() {
   const [open, setOpen] = useState<number[]>([0]);
   return (
@@ -838,16 +1113,25 @@ function Contact() {
 }
 
 export default function App() {
+  useKonami();
   return (
     <div className="pf">
       <a href="#main" className="sr-only z-[60] rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       <Nav />
       <TabBar />
+      <MarkerTool />
       <main id="main" className="pb-24 md:pb-0">
         <Hero />
+        <NowStrip />
+        <Ask />
         <Story />
+        <Fold />
+        <Receipts />
+        <Fold />
         <Work />
+        <Fold />
         <Career />
+        <Fold />
         <Toolbox />
         <Faq />
         <Contact />
