@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BookOpen, Briefcase, Mail, Route, Wrench } from 'lucide-react';
 import './portfolio.css';
 
 const EMAIL = 'mayurjadhavsm@gmail.com';
@@ -78,28 +79,74 @@ function AgentTrace() {
         <span className="flex items-center gap-2"><i className="live" /> agent.trace</span>
         <span>langgraph · deep-agents</span>
       </div>
-      <div className="min-h-[250px] space-y-2.5 p-5 leading-relaxed">
-        {TRACE.slice(0, n).map((l, i) => (
-          <div key={i} className={l.c}>{l.t}</div>
+      {/* all lines are always rendered (hidden until typed) so the box height never changes */}
+      <div className="space-y-2.5 p-5 leading-relaxed" aria-live="off">
+        {TRACE.map((l, i) => (
+          <div key={i} className={`${l.c} ${i < n ? '' : 'invisible'}`}>
+            {l.t}
+            {n < TRACE.length && i === Math.max(n - 1, 0) && <span className="relative inline-block w-0 align-baseline"><span className="caret absolute left-1 top-[0.15em]" /></span>}
+          </div>
         ))}
-        {n < TRACE.length && <span className="caret" />}
       </div>
     </div>
   );
 }
 
+const LINKS = [['Story', '#story'], ['Work', '#work'], ['Career', '#career'], ['Toolbox', '#toolbox'], ['Contact', '#contact']];
+const TAB_ICONS = [BookOpen, Briefcase, Route, Wrench, Mail];
+
+function TabBar() {
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    const onScroll = () => {
+      const mid = window.innerHeight * 0.4;
+      let cur = '';
+      for (const [, h] of LINKS) {
+        const el = document.querySelector(h);
+        if (el && el.getBoundingClientRect().top <= mid) cur = h;
+      }
+      setActive(cur);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+      <ul className="flex w-full max-w-sm items-center justify-between rounded-full border border-white/10 bg-[#161618]/80 p-1.5 shadow-[0_10px_40px_-8px_rgba(0,0,0,.8)] backdrop-blur-xl">
+        {LINKS.map(([l, h], i) => {
+          const Icon = TAB_ICONS[i];
+          const on = active === h;
+          return (
+            <li key={h} className="flex-1">
+              <a
+                href={h}
+                aria-current={on ? 'true' : undefined}
+                className={`flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-medium transition-colors ${on ? 'bg-white/12 text-[var(--volt)]' : 'text-[var(--mute)]'}`}
+              >
+                <Icon size={20} strokeWidth={on ? 2.2 : 1.8} />
+                {l}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 function Nav() {
-  const links = [['Story', '#story'], ['Work', '#work'], ['Career', '#career'], ['Toolbox', '#toolbox'], ['Contact', '#contact']];
+  const links = LINKS;
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--line)] bg-[var(--ink)]/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6">
         <a href="#top" className="mono text-sm font-medium tracking-tight">mayur<span className="text-[var(--volt)]">.</span>jadhav</a>
         <nav className="mono hidden items-center gap-8 text-[12px] uppercase tracking-widest text-[var(--mute)] md:flex">
           {links.map(([l, h]) => (
             <a key={h} href={h} className="quiet">{l}</a>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           <a href={GITHUB} target="_blank" rel="noreferrer" aria-label="GitHub" className="quiet hidden text-[var(--mute)] sm:block"><GitHubIcon size={20} /></a>
           <a href={LINKEDIN} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="quiet hidden text-[var(--mute)] sm:block"><LinkedInIcon size={20} /></a>
           <a href={TEL} className="btn-volt mono rounded-full px-4 py-2 text-[12px] font-medium uppercase tracking-wider">Call me</a>
@@ -111,13 +158,13 @@ function Nav() {
 
 function Hero() {
   return (
-    <section id="top" className="mx-auto max-w-[1280px] px-6 pb-20 pt-36 md:pt-44">
+    <section id="top" className="mx-auto max-w-[1280px] px-6 pb-16 pt-28 md:pb-20 md:pt-32">
       <div className="mono mb-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] uppercase tracking-[0.18em] text-[var(--mute)]">
         <span className="flex items-center gap-2 text-[var(--bone)]"><i className="live" /> Open to new roles</span>
         <span>Dallas, TX</span>
         <span>Gen AI Engineer @ AT&amp;T</span>
       </div>
-      <div className="grid items-end gap-14 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid items-center gap-14 lg:grid-cols-[1.5fr_1fr]">
         <div>
           <h1 className="display text-[clamp(3.2rem,8.6vw,8rem)] font-extrabold">
             I ship AI
@@ -196,7 +243,7 @@ function Story() {
   }, []);
 
   return (
-    <section id="story" className="mx-auto max-w-[1100px] px-6 py-32">
+    <section id="story" className="mx-auto max-w-[1100px] px-6 pb-24 pt-20 md:pb-32 md:pt-24">
       <Eyebrow>The short version</Eyebrow>
       <p ref={ref} className="serif mt-8 text-[clamp(1.7rem,3.5vw,3.1rem)] leading-[1.22]">
         {STORY_WORDS.map(({ w, num }, i) => (
@@ -226,7 +273,7 @@ const WORK = [
 
 function Work() {
   return (
-    <section id="work" className="mx-auto max-w-[1280px] px-6 py-20">
+    <section id="work" className="mx-auto max-w-[1280px] px-6 pb-20 pt-20 md:pt-24">
       <Reveal><Eyebrow>Selected work</Eyebrow></Reveal>
       <Reveal>
         <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Things I built, end to end.</h2>
@@ -281,23 +328,23 @@ const CAREER = [
 ];
 
 function Career() {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState<number[]>([0]);
   return (
-    <section id="career" className="mx-auto max-w-[1280px] px-6 py-28">
+    <section id="career" className="mx-auto max-w-[1280px] px-6 pb-24 pt-20 md:pb-28 md:pt-24">
       <Reveal>
         <Eyebrow>Where I’ve worked</Eyebrow>
         <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Four jobs, one thread: make data answer back.</h2>
       </Reveal>
       <div className="mt-14 border-t border-[var(--line)]">
         {CAREER.map((c, i) => {
-          const isOpen = open === i;
+          const isOpen = open.includes(i);
           return (
             <div key={c.org} className={`job border-b border-[var(--line)] ${isOpen ? 'open' : ''}`}>
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`job-${i}`}
-                onClick={() => setOpen(isOpen ? -1 : i)}
+                onClick={() => setOpen((o) => (isOpen ? o.filter((x) => x !== i) : [...o, i]))}
                 className="flex w-full items-center justify-between gap-6 py-7 text-left"
               >
                 <span className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
@@ -393,11 +440,32 @@ const SCHOOL: [string, string][] = [
   ['Star Employee Award, from the client', 'Oct 2022'],
 ];
 
+function LayerDetail({ layer }: { layer: (typeof LAYERS)[number] }) {
+  return (
+    <div key={layer.name} className="swap">
+              <div className="mono flex flex-wrap gap-2 text-[12px]">
+                {layer.tools.map((t) => (
+                  <span key={t} className="rounded-full border border-[var(--line)] px-3 py-1.5 text-[#cfccc3]">{t}</span>
+                ))}
+              </div>
+              <div className="mt-10 space-y-8">
+                {layer.proof.map((p, i) => (
+                  <div key={i}>
+                    <div className="mono text-[11px] uppercase tracking-widest text-[var(--mute)]">At {p.where}</div>
+                    <p className="serif mt-2 text-[clamp(1.25rem,2vw,1.7rem)] leading-snug text-[#a9a69f] [&_em]:not-italic [&_em]:text-[var(--volt)]">{p.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+  );
+}
+
 function Toolbox() {
   const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<number[]>([0]);
   const layer = LAYERS[active];
   return (
-    <section id="toolbox" className="mx-auto max-w-[1280px] px-6 py-28">
+    <section id="toolbox" className="mx-auto max-w-[1280px] px-6 pb-24 pt-20 md:pb-28 md:pt-24">
       <Reveal>
         <Eyebrow>Toolbox</Eyebrow>
         <h2 className="display mt-8 max-w-3xl text-[clamp(2.4rem,5.5vw,5rem)] font-extrabold">Follow a request through my stack.</h2>
@@ -406,7 +474,35 @@ function Toolbox() {
         </p>
       </Reveal>
 
-      <div className="mt-14 grid gap-10 lg:grid-cols-[0.8fr_1.3fr]">
+      <ul className="mt-10 border-t border-[var(--line)] lg:hidden">
+        {LAYERS.map((l, i) => {
+          const on = open.includes(i);
+          return (
+            <li key={l.name} className={`job border-b border-[var(--line)] ${on ? 'open' : ''}`}>
+              <button
+                type="button"
+                aria-expanded={on}
+                aria-controls={`layer-m-${i}`}
+                onClick={() => setOpen((o) => (on ? o.filter((x) => x !== i) : [...o, i]))}
+                className="flex min-h-[72px] w-full items-center justify-between gap-4 py-4 text-left"
+              >
+                <span>
+                  <span className={`display block text-[2rem] font-extrabold transition-colors ${on ? 'text-[var(--volt)]' : 'text-[var(--bone)]'}`}>{l.name}</span>
+                  <span className="mt-1 block text-[14px] text-[var(--mute)]">{l.line}</span>
+                </span>
+                <span className="plus mono flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] text-xl leading-none" aria-hidden>+</span>
+              </button>
+              <div id={`layer-m-${i}`} className={`panel ${on ? 'open' : ''}`}>
+                <div>
+                  <div className="pb-8 pt-2"><LayerDetail layer={l} /></div>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="mt-14 hidden gap-10 lg:grid lg:grid-cols-[0.8fr_1.3fr]">
         <Reveal>
           <ol className="relative" role="tablist" aria-label="Stack layers">
             <span className="absolute bottom-6 left-[7px] top-6 w-px bg-[var(--line)]" aria-hidden />
@@ -438,21 +534,7 @@ function Toolbox() {
 
         <Reveal delay={120}>
           <div id="layer-panel" role="tabpanel" className="sticky top-24 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-7 md:p-10">
-            <div key={layer.name} className="swap">
-              <div className="mono flex flex-wrap gap-2 text-[12px]">
-                {layer.tools.map((t) => (
-                  <span key={t} className="rounded-full border border-[var(--line)] px-3 py-1.5 text-[#cfccc3]">{t}</span>
-                ))}
-              </div>
-              <div className="mt-10 space-y-8">
-                {layer.proof.map((p, i) => (
-                  <div key={i}>
-                    <div className="mono text-[11px] uppercase tracking-widest text-[var(--mute)]">At {p.where}</div>
-                    <p className="serif mt-2 text-[clamp(1.25rem,2vw,1.7rem)] leading-snug text-[#a9a69f] [&_em]:not-italic [&_em]:text-[var(--volt)]">{p.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <LayerDetail layer={layer} />
           </div>
         </Reveal>
       </div>
@@ -486,7 +568,7 @@ function Contact() {
     }
   };
   return (
-    <section id="contact" className="border-t border-[var(--line)] px-6 pb-12 pt-28">
+    <section id="contact" className="border-t border-[var(--line)] px-6 pb-12 pt-20 md:pt-24">
       <div className="mx-auto max-w-[1280px]">
         <Reveal>
           <p className="serif max-w-2xl text-[clamp(1.5rem,2.6vw,2.2rem)] leading-snug text-[#8d8a83]">
@@ -535,7 +617,8 @@ export default function App() {
   return (
     <div className="pf">
       <Nav />
-      <main>
+      <TabBar />
+      <main className="pb-24 md:pb-0">
         <Hero />
         <Story />
         <Work />
