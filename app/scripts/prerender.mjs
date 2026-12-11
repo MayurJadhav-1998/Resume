@@ -19,7 +19,7 @@ if (cssLink) {
   html = html.replace(cssLink[0], `<style>${css}</style>`);
 }
 const assets = fs.readdirSync(path.join(dist, 'assets'));
-const preload = ['bricolage-grotesque-latin-opsz-normal', 'fraunces-latin-opsz-normal']
+const preload = ['geist-latin-wght-normal']
   .map((n) => assets.find((f) => f.startsWith(n + '-') && f.endsWith('.woff2')))
   .filter(Boolean)
   .map((f) => `<link rel="preload" href="/Resume/assets/${f}" as="font" type="font/woff2" crossorigin>`)

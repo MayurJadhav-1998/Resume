@@ -1,13 +1,12 @@
 # Mayur Jadhav
 
-> Gen AI engineer in Dallas, Texas. Builds agentic platforms, RAG systems and knowledge graphs for enterprises. Currently at AT&T; previously Infosys and Xoriant.
+> Gen AI engineer. Builds agentic platforms, RAG systems and knowledge graphs for enterprises. Currently at AT&T; previously Infosys and Xoriant.
 
 ## Facts
 - Role: Gen AI Engineer at AT&T (Sep 2025 to present); Gen AI Engineer at Infosys (Jun 2024 to Sep 2025)
 - Results: 23% lower query latency on a hybrid RAG platform (GCP BigQuery, Azure AI Search); +42% analytics productivity and +28% query accuracy with Deep Agents; 40% less manual data collection with a Playwright browser agent; 100% compliance across 15+ tools with secured MCP connections
 - Stack: LangGraph, LangChain, Model Context Protocol, Deep Agents, Playwright, hybrid RAG, HyDE, MMR, Neo4j, Pinecone, ChromaDB, Azure AI Search, GCP, Azure, AWS, Python, FastAPI
 - Education: M.S. Information Systems, University of Texas at Arlington (GPA 3.89); B.E. Computer Science, University of Pune (GPA 3.60)
-- Open to new Gen AI, agent and data-platform roles
 
 ## Links
 - [Portfolio](https://mayurjadhav-1998.github.io/Resume/)

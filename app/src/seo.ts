@@ -3,7 +3,7 @@ import { EMAIL, GITHUB, LINKEDIN, PHONE, SITE_URL } from './site';
 export const FAQ: { q: string; a: string }[] = [
   {
     q: 'Who is Mayur Jadhav?',
-    a: 'Mayur Jadhav is a Gen AI engineer based in Dallas, Texas. He builds agentic platforms, RAG systems and knowledge graphs for enterprises. He works at AT&T, previously worked at Infosys, and holds a master’s degree in Information Systems from the University of Texas at Arlington.',
+    a: 'Mayur Jadhav is a Gen AI engineer. He builds agentic platforms, RAG systems and knowledge graphs for enterprises. He works at AT&T, previously worked at Infosys, and holds a master’s degree in Information Systems from the University of Texas at Arlington.',
   },
   {
     q: 'What does Mayur build with LLMs and RAG?',
@@ -19,7 +19,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How can I contact Mayur?',
-    a: `Call ${PHONE}, email ${EMAIL}, or message him on LinkedIn at linkedin.com/in/mayurjv. He is open to new Gen AI, agent and data-platform roles.`,
+    a: `Call ${PHONE}, email ${EMAIL}, or message him on LinkedIn at linkedin.com/in/mayurjv.`,
   },
 ];
 
@@ -37,7 +37,6 @@ export function jsonLd(builtDate: string): string {
         url: SITE_URL,
         image: `${SITE_URL}og-image.png`,
         sameAs: [LINKEDIN, GITHUB],
-        address: { '@type': 'PostalAddress', addressLocality: 'Dallas', addressRegion: 'TX', addressCountry: 'US' },
         worksFor: { '@type': 'Organization', name: 'AT&T' },
         alumniOf: [
           { '@type': 'CollegeOrUniversity', name: 'The University of Texas at Arlington' },
